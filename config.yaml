@@ -1,0 +1,23 @@
+stt:
+  model: base          # tiny | base | small | medium | large
+  device: cpu          # cpu | cuda
+  language: en
+  silence_threshold: 0.01   # RMS below this = silence
+  silence_duration: 1.5     # seconds of silence to stop recording
+  sample_rate: 16000
+  max_record_seconds: 30
+
+tts:
+  piper_model: models/en_US-lessac-medium.onnx
+  length_scale: 0.9    # speed: lower = faster (0.5 very fast, 1.0 normal, 2.0 slow)
+  noise_scale: 0.5     # voice naturalness/variation (0.0 = robotic, 1.0 = expressive)
+  noise_w_scale: 0.8   # phoneme timing variation
+  volume: 1.0          # output volume (0.0–2.0)
+
+llm:
+  model: llama3.2:latest
+  base_url: http://localhost:11434
+  temperature: 0.7
+
+logging:
+  level: INFO

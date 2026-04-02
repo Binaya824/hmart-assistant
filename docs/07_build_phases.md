@@ -149,7 +149,8 @@ Jarvis: The speed of light in a vacuum is approximately 299,792 km/s.
 
 ### Done when
 - All 10 commands above work by voice
-- Safe-mode commands ask for confirmation before executing
+- Every command speaks its intended action and waits for confirmation before executing
+- Denied commands cancel cleanly and return to IDLE
 
 ---
 

@@ -136,16 +136,19 @@ class Intent:
 Step 1 — Keyword tier (fast, no LLM):
   For each registered command, check if any of its trigger phrases
   appear in the lowercased input text.
-  If match found: return Intent(type="command", command_key=matched_key)
+  If match found: return Intent(type="command", command_key=matched_key, source="keyword")
 
-Step 2 — LLM tier (for ambiguous input):
-  Send structured prompt to Ollama asking for JSON classification.
-  Parse response as: { "type": "command"|"question", "command": "..." }
-  If type="command": execute the shell command (with safe_mode check)
-  If type="question": route to LLM for a conversational response
+Step 2 — LLM classification tier (for ambiguous input):
+  Call OllamaClient.classify_intent(text).
+  LLM returns JSON: { "type": "command"|"question", "command": "...", "command_key": "...", "confidence": 0.0-1.0 }
+  If type="command":
+    → Populate Intent with command_key or raw_command from LLM response
+    → Trigger confirmation flow before any execution
+  If type="question":
+    → Route to OllamaClient.chat() for a conversational response
 
 Step 3 — Fallback:
-  If LLM classification fails: default to type="question"
+  If LLM classification fails or returns invalid JSON: default to type="question"
 ```
 
 ---
@@ -188,12 +191,25 @@ No central list to maintain.
 class BaseLLM(ABC):
     @abstractmethod
     def chat(self, user_text: str, history: list[dict]) -> str:
-        """Returns LLM response string."""
+        """Returns LLM response string for conversational questions."""
+
+    @abstractmethod
+    def classify_intent(self, text: str) -> dict:
+        """
+        Classifies user input as a command or question.
+        Returns: { "type": "command"|"question", "command": str|None,
+                   "command_key": str|None, "confidence": float }
+        Defaults to type="question" if classification fails.
+        """
 
     @abstractmethod
     def is_available(self) -> bool:
         """Returns True if LLM service is reachable."""
 ```
+
+The local LLM has **two roles**:
+1. **Intent classifier** — called by `IntentRouter` when keyword matching fails
+2. **Question answerer** — called by `Orchestrator` when intent is `"question"`
 
 ### Conversation Format
 Follows OpenAI-style message format (also what Ollama uses):

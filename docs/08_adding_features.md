@@ -45,7 +45,7 @@ Replace Ollama with llama.cpp, OpenAI, or anything else.
 
 1. Create a new file in `llm/` (e.g., `llm/llamacpp_client.py`)
 2. Inherit from `BaseLLM`
-3. Implement the two required methods: `chat()` and `is_available()`
+3. Implement all three required methods: `chat()`, `classify_intent()`, and `is_available()`
 4. In `core/config_loader.py`, map `llm.backend: "llamacpp"` to your new class
 5. Change `config.yaml`: `llm.backend: "llamacpp"`
 
@@ -59,7 +59,14 @@ from llm.base import BaseLLM
 class LlamaCppClient(BaseLLM):
 
     def chat(self, user_text: str, history: list[dict]) -> str:
-        # your implementation here
+        # conversational response implementation
+        pass
+
+    def classify_intent(self, text: str) -> dict:
+        # call the model to classify: command or question
+        # must return: {"type": "command"|"question", "command": str|None,
+        #               "command_key": str|None, "confidence": float}
+        # default to {"type": "question", ...} on failure
         pass
 
     def is_available(self) -> bool:

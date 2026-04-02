@@ -97,13 +97,14 @@ The state machine state. Used internally by `Orchestrator`.
 from enum import Enum
 
 class JarvisState(Enum):
-    IDLE       = "idle"        # waiting for wake word
-    LISTENING  = "listening"   # recording audio
-    PROCESSING = "processing"  # STT + intent classification
-    EXECUTING  = "executing"   # running a system command
-    THINKING   = "thinking"    # waiting for LLM response
-    SPEAKING   = "speaking"    # TTS is playing
-    ERROR      = "error"       # something went wrong, recovering
+    IDLE        = "idle"        # waiting for wake word
+    LISTENING   = "listening"   # recording audio
+    PROCESSING  = "processing"  # STT + intent classification
+    CONFIRMING  = "confirming"  # asking user to confirm a command before execution
+    EXECUTING   = "executing"   # running a system command (after confirmation)
+    THINKING    = "thinking"    # waiting for LLM response (question path)
+    SPEAKING    = "speaking"    # TTS is playing
+    ERROR       = "error"       # something went wrong, recovering
 ```
 
 ---
@@ -189,6 +190,12 @@ Events are plain Python dicts. These are the expected schemas:
 
 # intent_classified
 {"intent": Intent}
+
+# confirmation_required  (published by SystemController, consumed by Orchestrator)
+{"action_description": str, "command_key": str, "intent": Intent}
+
+# confirmation_received  (published by Orchestrator after listening for yes/no)
+{"confirmed": bool}
 
 # command_result
 {"result": CommandResult}

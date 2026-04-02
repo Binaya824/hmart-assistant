@@ -28,7 +28,7 @@
 │                    ▼                      ▼                │
 │          ┌──────────────────┐   ┌──────────────────┐      │
 │          │ SYSTEM CONTROLLER│   │   LOCAL LLM      │      │
-│          │ (run commands)   │   │ (answer question) │      │
+│          │ (run commands)   │   │ (intent + answer) │      │
 │          └────────┬─────────┘   └────────┬─────────┘      │
 │                   │                       │                │
 │                   └──────────┬────────────┘                │
@@ -110,11 +110,11 @@ Adding a new command = one new file, zero changes to existing code.
 ### Layer 4b — Local LLM
 
 **Responsibilities:**
-- Accept user text + conversation history
-- Call Ollama REST API locally
-- Return response text
+- **Classify intent** — when keyword matching fails, decide if input is a command or a question (returns structured JSON)
+- **Decide execution** — for ambiguous commands, generate the appropriate shell command or registry key
+- **Answer questions** — accept user text + conversation history and return a conversational response
 
-**Interface:** `BaseLLM` abstract class. Swap Ollama for llama.cpp or any backend.
+**Interface:** `BaseLLM` abstract class with `classify_intent()` and `chat()` methods. Swap Ollama for llama.cpp or any backend.
 
 ---
 

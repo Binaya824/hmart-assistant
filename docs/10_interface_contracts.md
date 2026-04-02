@@ -105,7 +105,6 @@ Purpose: Every command plugin must follow this pattern.
     key="unique_key",           # str, unique across all commands
     triggers=["phrase 1", ...], # list[str], lowercase phrases that activate this
     description="...",          # str, one-line human description
-    requires_confirmation=False # bool, True for destructive operations
 )
 def my_command(args: dict = None) -> str:
     """
